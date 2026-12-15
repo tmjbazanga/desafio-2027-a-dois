@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel do Casal 2027</title>
+<meta name="claude:search" content="Painel visual que lê a Planilha do Casal 2027 e mostra entradas, saídas, sobra do mês, acerto de contas entre o casal, gastos por categoria, desafio 52 semanas e metas. O casal abre o arquivo da planilha ou um link do Google Sheets. Visual vinho e dourado.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FBF6F0,#171012);--card:light-dark(#fff,#241a1d);--ink:light-dark(#2b2224,#f3e9ea);--mut:light-dark(#6b5b5e,#c9b7ba);--line:light-dark(#eadfe0,#3a2c30);--v:#7A2E3A;--vv:light-dark(#7A2E3A,#e7a3ad);--o:#C9A227;--soft:light-dark(#F7E9EB,#2e2024)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.1}h1{font-size:clamp(28px,4vw,40px)}h2{font-size:21px;margin-bottom:12px}
+header{background:var(--v);color:#fff;padding:22px 0}.w{max-width:1180px;margin:0 auto;padding:0 16px}
+header .w{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+button,select,input{font:inherit;font-size:16px;min-height:44px;border-radius:10px}
+button{background:var(--o);color:#2b2224;border:0;font-weight:700;padding:0 18px;cursor:pointer}button.sec{background:transparent;color:inherit;border:1.5px solid currentColor}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+select,input{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}
+main{padding:22px 0 48px}.pr{border-top:1px solid var(--line);padding:12px 0}.pr .flex{justify-content:space-between}.grid{display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+@media(max-width:900px){.s3{grid-column:span 6}.s4,.s5,.s6,.s7,.s8{grid-column:span 12}}
+.k{font-size:14px;color:var(--mut)}.big{font-family:Fraunces,serif;font-size:clamp(24px,3vw,32px);color:var(--vv)}
+.res{font-family:Fraunces,serif;font-size:24px;color:var(--vv);margin-top:12px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}.row span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:180px;margin-top:8px}
+.bars div{display:flex;gap:2px;align-items:end;height:100%}.bars i{flex:1;border-radius:4px 4px 0 0;background:var(--v)}.bars i+i{background:var(--o)}
+.mon{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;font-size:12px;text-align:center;color:var(--mut)}
+.leg{font-size:13px;color:var(--mut)}.leg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:middle}
+.cat{margin:10px 0}.cat .l{display:flex;justify-content:space-between;font-size:14px;gap:8px}.track{height:10px;background:var(--soft);border-radius:6px;overflow:hidden;margin-top:4px}
+.track i{display:block;height:100%;background:var(--v);border-radius:6px}.over .track i{background:#c0392b}.over .l span:last-child{color:#c0392b;font-weight:700}
+#start{max-width:760px;margin:30px auto}#start ol{padding-left:20px}#start li{margin:6px 0}.flex{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;margin:14px 0}#drop.on{border-color:var(--o);background:var(--soft)}
+.err{color:#c0392b;font-weight:600}.note{font-size:13px;color:var(--mut)}[hidden]{display:none!important}
+</style></head><body>
+<header><div class="w"><div><h1>Painel do Casal 2027</h1><div id="who" style="opacity:.9">Desafio 2027 a Dois</div></div>
+<div class="flex" id="ctl" hidden><label for="mes" style="font-size:14px">Mês</label><select id="mes"></select><button class="sec" id="reload">Atualizar</button><button class="sec" id="trocar">Trocar fonte</button></div></div></header>
+<main class="w">
+<section id="start" class="card"><h2>Ligue o painel à sua planilha</h2>
+<p>O painel lê a sua Planilha do Casal 2027 e desenha tudo sozinho. Os dados ficam só no seu navegador.</p>
+<h3 style="font-size:17px;margin:18px 0 6px">Opção 1 · Abrir o arquivo (mais privado)</h3>
+<div id="drop">Arraste aqui o arquivo .xlsx da planilha, ou <label style="text-decoration:underline;cursor:pointer">escolha no computador<input id="file" type="file" accept=".xlsx,.xls" hidden></label>.<div class="note">No Google Sheets: Arquivo › Fazer download › Microsoft Excel (.xlsx).</div></div>
+<h3 style="font-size:17px;margin:18px 0 6px">Opção 2 · Link do Google Sheets (atualiza sozinho)</h3>
+<ol class="note"><li>No Google Sheets: Arquivo › Compartilhar › Publicar na Web.</li><li>Escolha “Documento inteiro” e o formato “Microsoft Excel (.xlsx)”. Clique em Publicar.</li><li>Cole o link abaixo. Depois, é só abrir o painel e tocar em Atualizar.</li></ol>
+<p class="note">Atenção: quem tiver esse link consegue ver a planilha. Não compartilhe o link com ninguém.</p>
+<div class="flex"><input id="url" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=xlsx" style="flex:1 1 320px"><button id="go">Conectar</button></div>
+<p id="msg" class="err" role="alert"></p>
+<p class="flex"><button class="sec" id="demo" style="color:var(--vv)">Ver um exemplo antes</button></p>
+</section>
+<div id="dash" class="grid" hidden></div>
+<section id="ia" class="card" style="margin-top:16px"><h2>Lançar com IA</h2><p class="note">Copie o prompt, cole no ChatGPT, no Claude ou no Gemini (nas instruções de um Projeto, de preferência) e mande os gastos do jeito que quiser. Depois cole as linhas na aba Lançamentos. Não mande senhas nem número de cartão.</p><div id="plist"></div></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+function parseWB(wb){
+  const S=n=>wb.Sheets[n]||wb.Sheets[Object.keys(wb.Sheets).find(k=>k.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()===n.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase())];
+  const cf=S('Configuração'),lc=S('Lançamentos'),ds=S('Desafio 52 Semanas a Dois'),mt=S('Metas do Casal');
+  if(!cf||!lc) throw new Error('Não encontrei as abas Configuração e Lançamentos. Use a Planilha do Casal 2027.');
+  const v=(ws,a)=>ws&&ws[a]?ws[a].v:undefined, num=x=>typeof x==='number'?x:(parseFloat(String(x??'').replace(/[R$\s.]/g,'').replace(',','.'))||0);
+  const toD=x=>x instanceof Date?x:typeof x==='number'?new Date(Math.round((x-25569)*864e5)+new Date().getTimezoneOffset()*6e4):(()=>{const m=String(x||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);return m?new Date(+(m[3].length==2?'20'+m[3]:m[3]),m[2]-1,+m[1]):null})();
+  const p1=String(v(cf,'C5')||'Pessoa 1'),p2=String(v(cf,'C6')||'Pessoa 2'),r1=num(v(cf,'C7')),r2=num(v(cf,'C8'));
+  const meio=String(v(cf,'C9')||'').toLowerCase().startsWith('meio');
+  const share1=meio?0.5:(r1+r2>0?r1/(r1+r2):0.5), metaPct=num(v(cf,'C10'));
+  const cats=[];for(let r=18;r<=39;r++){const n=v(cf,'B'+r);if(n)cats.push({n:String(n),l:num(v(cf,'C'+r)),t:String(v(cf,'D'+r)||'Despesa')})}
+  const tipo=n=>(cats.find(c=>c.n===n)||{}).t||'Despesa';
+  const lanc=[];for(let r=3;r<=5000;r++){const d=toD(v(lc,'A'+r)),val=num(v(lc,'D'+r));if(!d&&!val){if(r>3&&!v(lc,'A'+(r+1))&&!v(lc,'A'+(r+2)))break;continue}
+    if(!d||!val)continue;const cat=String(v(lc,'C'+r)||'Outros');lanc.push({d,desc:String(v(lc,'B'+r)||''),cat,v:val,quem:String(v(lc,'E'+r)||''),de:String(v(lc,'F'+r)||''),t:tipo(cat)})}
+  let base=num(v(ds,'C5'))||5,w1=0,w2=0,g=0;for(let r=9;r<=60;r++){const w=r-8;if(String(v(ds,'E'+r)||'').trim().toUpperCase()==='X'){w1++;g+=base*w}if(String(v(ds,'F'+r)||'').trim().toUpperCase()==='X'){w2++;g+=base*w}}
+  const metas=[];for(let r=6;r<=15;r++){const n=v(mt,'B'+r);if(n)metas.push({n:String(n),total:num(v(mt,'D'+r)),ja:num(v(mt,'F'+r))})}
+  return{p1,p2,r1,r2,share1,metaPct,cats,lanc,desafio:{base,w1,w2,guardado:g,meta:2*base*1378},metas};
+}
+function compute(D,mes){
+  const inM=l=>l.d.getMonth()+1===mes, sum=(a,f)=>a.filter(f).reduce((s,l)=>s+l.v,0);
+  const months=[...Array(12)].map((_,i)=>({e:sum(D.lanc,l=>l.t==='Receita'&&l.d.getMonth()===i),s:sum(D.lanc,l=>l.t!=='Receita'&&l.d.getMonth()===i)}));
+  const casal=D.lanc.filter(l=>inM(l)&&l.de==='Casal'&&l.t!=='Receita'), tot=casal.reduce((s,l)=>s+l.v,0);
+  const pg1=casal.filter(l=>l.quem===D.p1).reduce((s,l)=>s+l.v,0), pg2=casal.filter(l=>l.quem===D.p2).reduce((s,l)=>s+l.v,0);
+  const justo1=tot*D.share1, dif=pg1-justo1;
+  const cats=D.cats.filter(c=>c.t!=='Receita').map(c=>({...c,g:sum(D.lanc,l=>inM(l)&&l.cat===c.n)})).filter(c=>c.g>0||c.l>0).sort((a,b)=>b.g-a.g);
+  return{months,m:months[mes-1],tot,pg1,pg2,justo1,justo2:tot-justo1,dif,cats};
+}
+
+
+{
+const $=s=>document.querySelector(s), brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+let D=null, src=null;
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+function demo(){const d=(m,day)=>new Date(2027,m-1,day),L=[];
+ const add=(m,day,desc,cat,v,quem,de)=>L.push({d:d(m,day),desc,cat,v,quem,de,t:cat==='Salário'||cat==='Renda extra'?'Receita':'Despesa'});
+ for(let m=1;m<=3;m++){add(m,5,'Salário','Salário',4000,'Ana','Ana');add(m,5,'Salário','Salário',6000,'Bruno','Bruno');add(m,8,'Aluguel','Aluguel ou financiamento',1800,'Bruno','Casal');
+ add(m,9,'Mercado','Mercado',420+m*40,'Ana','Casal');add(m,16,'Mercado','Mercado',380,'Bruno','Casal');add(m,12,'Luz e internet','Contas da casa',410,'Ana','Casal');
+ add(m,14,'Delivery','Delivery e restaurantes',180+m*60,'Bruno','Casal');add(m,20,'Cinema','Lazer a dois',140,'Ana','Casal');add(m,18,'Roupa','Gastos pessoais',260,'Ana','Ana');add(m,25,'Reserva','Reserva e investimentos',1000,'Bruno','Casal')}
+ const cats=[['Salário',0,'Receita'],['Renda extra',0,'Receita'],['Aluguel ou financiamento',1800],['Contas da casa',450],['Mercado',1100],['Delivery e restaurantes',350],['Lazer a dois',400],['Gastos pessoais',600],['Reserva e investimentos',1000]].map(([n,l,t])=>({n,l,t:t||'Despesa'}));
+ return{p1:'Ana',p2:'Bruno',r1:4000,r2:6000,share1:.4,metaPct:.15,cats,lanc:L,desafio:{base:5,w1:10,w2:8,guardado:5*(55+36),meta:13780},metas:[{n:'Viagem de 1 ano de namoro',total:6000,ja:1500},{n:'Reserva de emergência',total:15000,ja:3000}],demo:true}}
+async function load(){ $('#msg').textContent='';
+ try{ if(src.type==='url'){const r=await fetch(src.url,{cache:'no-store'});if(!r.ok)throw new Error('O link não respondeu ('+r.status+'). Confira se a planilha foi publicada como .xlsx.');
+   D=parseWB(XLSX.read(await r.arrayBuffer(),{cellDates:true}))}
+  else if(src.type==='file'){D=parseWB(XLSX.read(await src.file.arrayBuffer(),{cellDates:true}))}
+  else D=demo();
+  const meses=[...new Set(D.lanc.map(l=>l.d.getMonth()+1))].sort((a,b)=>a-b), last=meses.length?meses[meses.length-1]:1;
+  $('#mes').innerHTML=MES.map((m,i)=>`<option value="${i+1}">${m}</option>`).join(''); $('#mes').value=last;
+  $('#start').hidden=true;$('#dash').hidden=false;$('#ctl').hidden=false;$('#reload').hidden=src.type==='demo';draw();prompts();
+ }catch(e){$('#msg').textContent=(e.message||String(e))+(src.type==='url'?' Se não funcionar, use a Opção 1.':'')}}
+function draw(){const mes=+$('#mes').value,c=compute(D,mes),sob=c.m.e-c.m.s,meta=(D.r1+D.r2)*D.metaPct;
+ $('#who').textContent=D.p1+' & '+D.p2+(D.demo?' · exemplo com dados fictícios':'');
+ const mx=Math.max(1,...c.months.flatMap(m=>[m.e,m.s]));
+ const res=Math.abs(c.dif)<0.01?'Tudo certo, ninguém deve nada':c.dif>0?`${D.p2} deve ${brl(c.dif)} para ${D.p1}`:`${D.p1} deve ${brl(-c.dif)} para ${D.p2}`;
+ const ds=D.desafio, pctD=Math.min(100,ds.guardado/ds.meta*100);
+ $('#dash').innerHTML=`
+ ${[['Entrou em '+MES[mes-1],brl(c.m.e)],['Saiu',brl(c.m.s)],['Sobrou',brl(sob)],['Taxa de poupança',c.m.e?Math.round(sob/c.m.e*100)+'%':'-']].map(([k,v])=>`<div class="card s3"><div class="k">${esc(k)}</div><div class="big">${esc(v)}</div></div>`).join('')}
+ <div class="card s5"><h2>Acerto de contas</h2>
+  <div class="row"><span>Gastos do casal no mês</span><span>${brl(c.tot)}</span></div>
+  <div class="row"><span>Parte justa de ${esc(D.p1)} (${Math.round(D.share1*100)}%)</span><span>${brl(c.justo1)}</span></div>
+  <div class="row"><span>Parte justa de ${esc(D.p2)} (${100-Math.round(D.share1*100)}%)</span><span>${brl(c.justo2)}</span></div>
+  <div class="row"><span>${esc(D.p1)} pagou</span><span>${brl(c.pg1)}</span></div>
+  <div class="row"><span>${esc(D.p2)} pagou</span><span>${brl(c.pg2)}</span></div>
+  <div class="res">${esc(res)}</div></div>
+ <div class="card s7"><h2>O ano mês a mês</h2><div class="leg"><b style="background:var(--v);margin-left:0"></b>Entradas<b style="background:var(--o)"></b>Saídas · meta de sobra: ${brl(meta)}/mês</div>
+  <div class="bars">${c.months.map((m,i)=>`<div title="${MES[i]}: entrou ${brl(m.e)}, saiu ${brl(m.s)}"><i style="height:${m.e/mx*100}%"></i><i style="height:${m.s/mx*100}%"></i></div>`).join('')}</div>
+  <div class="mon">${MES.map(m=>`<span>${m.slice(0,3)}</span>`).join('')}</div></div>
+ <div class="card s7"><h2>Gastos por categoria em ${MES[mes-1].toLowerCase()}</h2>${c.cats.map(k=>`<div class="cat ${k.l&&k.g>k.l?'over':''}"><div class="l"><span>${esc(k.n)}</span><span>${brl(k.g)}${k.l?' de '+brl(k.l):''}</span></div><div class="track"><i style="width:${Math.min(100,k.l?k.g/k.l*100:100)}%"></i></div></div>`).join('')||'<p class="note">Nenhum gasto lançado neste mês.</p>'}</div>
+ <div class="card s5"><h2>Desafio 52 Semanas a Dois</h2><div class="big">${brl(ds.guardado)}</div><div class="k">de ${brl(ds.meta)} no ano</div><div class="track" style="height:14px;margin:10px 0"><i style="width:${pctD}%;background:var(--o)"></i></div>
+  <div class="row"><span>${esc(D.p1)}</span><span>${ds.w1} semanas</span></div><div class="row"><span>${esc(D.p2)}</span><span>${ds.w2} semanas</span></div>
+  <h2 style="margin-top:22px">Metas do casal</h2>${D.metas.map(m=>{const p=m.total?Math.min(100,m.ja/m.total*100):0;return`<div class="cat"><div class="l"><span>${esc(m.n)}</span><span>${Math.round(p)}%</span></div><div class="track"><i style="width:${p}%"></i></div></div>`}).join('')||'<p class="note">Preencham a aba Metas do Casal.</p>'}</div>`;}
+const PROMPTS=[["Lançador de gastos", "Use sempre que quiserem registrar gastos. Mande do jeito que sair: texto, áudio transcrito, print do extrato ou foto da nota.", "Você é o assistente financeiro do casal {P1} e {P2}. Seu único trabalho é transformar o que eu mandar (texto solto, print de extrato, foto de nota fiscal ou lista) em linhas para colar na aba Lançamentos da nossa Planilha do Casal 2027.\n\nRegras:\n1. Responda SOMENTE com uma tabela de 6 colunas, nesta ordem: Data | Descrição | Categoria | Valor | Quem pagou | De quem é o gasto.\n2. Data no formato DD/MM/AAAA. Se eu disser \"hoje\" ou \"ontem\", calcule a partir da data de hoje. Se não houver data, use hoje.\n3. Valor só com número e vírgula decimal, sem R$ (exemplo: 230,50).\n4. Categoria: use exatamente uma destas: Salário, Renda extra, Aluguel ou financiamento, Contas da casa, Mercado, Transporte, Saúde, Pets e filhos, Lazer a dois, Delivery e restaurantes, Assinaturas, Gastos pessoais, Dívidas, Viagem dos sonhos, Reserva e investimentos, Outros.\n5. Quem pagou: {P1} ou {P2}. De quem é o gasto: {P1}, {P2} ou Casal. Gastos da casa, mercado, contas e programas a dois são do Casal, a não ser que eu diga outra coisa.\n6. Se faltar uma informação que você não consegue deduzir (por exemplo, quem pagou), pergunte numa linha antes da tabela.\n7. Depois da tabela, escreva só: \"Copie as linhas e cole na primeira linha vazia da coluna A.\"\n\nExemplo de entrada: \"mercado 230 a {P1} pagou ontem, uber 18 eu {P2}, netflix 55\"\nConfirme que entendeu respondendo apenas: \"Pronto! Me mande os gastos.\" "], ["Check-in mensal", "Use no dia do check-in. Anexe o arquivo da planilha (.xlsx) ou cole os números do Painel.", "Você é um facilitador gentil do check-in mensal do casal {P1} e {P2}, que usam a Planilha do Casal 2027. Vou anexar a planilha ou colar os números do mês.\n\nFaça, nesta ordem e em linguagem simples, sem julgamento:\n1. Resumo em 3 linhas: quanto entrou, quanto saiu, quanto sobrou e se a meta de poupança foi batida.\n2. O acerto de contas: quem deve quanto para quem nas contas do casal (aba Painel).\n3. As 3 categorias que mais pesaram e qualquer uma que passou do limite.\n4. Uma vitória do mês para comemorar.\n5. Até 2 ajustes práticos para o próximo mês, cada um com um responsável.\n6. Como estão o Desafio 52 Semanas e as metas do casal.\n7. Termine com uma sugestão de mimo barato para comemorar.\n\nNão dê recomendação de investimento nem de crédito. Se algum número parecer errado (por exemplo, um lançamento duplicado), aponte para revisarmos."], ["Facilitador do encontro", "Opcional: deixe a IA conduzir o Encontro de Planejamento, pergunta por pergunta.", "Você vai conduzir o Encontro de Planejamento 2027 do casal {P1} e {P2}, seguindo o guia do kit Desafio 2027 a Dois. Faça UMA pergunta por vez e espere nós dois respondermos antes de seguir. As partes são: 1) Retrospectiva 2026, 2) Nossa história com o dinheiro, 3) Sonhos 2027 (cada um lista 5, depois escolhemos 3 metas com valor e prazo), 4) Regras do nosso dinheiro (divisão proporcional ou meio a meio, dinheiro livre de cada um, limite para conversar antes, quem cuida do quê, valor-base do Desafio 52 Semanas), 5) O Acordo 2027.\nSeja caloroso e breve. Se a conversa esquentar, sugira uma pausa e uma pergunta leve sobre uma boa memória. No fim, escreva o nosso Acordo 2027 preenchido, pronto para imprimir. Comece perguntando nossos nomes e se estamos prontos."]];
+function prompts(){const a=D?D.p1:'[nome 1]',b=D?D.p2:'[nome 2]';$('#plist').innerHTML=PROMPTS.map((p,i)=>`<div class="pr"><div class="flex"><div><b>${esc(p[0])}</b><div class="note">${esc(p[1])}</div></div><button class="sec" data-i="${i}" style="color:var(--vv)">Copiar prompt</button></div></div>`).join('')}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-i]');if(!b)return;const a=D?D.p1:'[nome 1]',c=D?D.p2:'[nome 2]';const t=PROMPTS[+b.dataset.i][2].split('{P1}').join(a).split('{P2}').join(c);try{await navigator.clipboard.writeText(t);b.textContent='Copiado!'}catch(err){b.textContent='Não deu para copiar'}setTimeout(()=>b.textContent='Copiar prompt',2000)});
+prompts();
+function start(s){src=s;load()}
+$('#file').addEventListener('change',e=>{const f=e.target.files[0];if(f)start({type:'file',file:f})});
+const dr=$('#drop');['dragover','dragenter'].forEach(t=>dr.addEventListener(t,e=>{e.preventDefault();dr.classList.add('on')}));['dragleave','drop'].forEach(t=>dr.addEventListener(t,e=>{e.preventDefault();dr.classList.remove('on')}));
+dr.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)start({type:'file',file:f})});
+$('#go').addEventListener('click',()=>{const u=$('#url').value.trim();if(!/^https:\/\//.test(u)){$('#msg').textContent='Cole o link publicado do Google Sheets.';return}ls.set('painel2027.url',u);start({type:'url',url:u})});
+$('#demo').addEventListener('click',()=>start({type:'demo'}));
+$('#mes').addEventListener('change',draw);$('#reload').addEventListener('click',load);
+$('#trocar').addEventListener('click',()=>{ls.del('painel2027.url');$('#dash').hidden=true;$('#ctl').hidden=true;$('#start').hidden=false});
+const saved=ls.get('painel2027.url');if(saved){$('#url').value=saved;start({type:'url',url:saved})}
+}
+</script></body></html>
